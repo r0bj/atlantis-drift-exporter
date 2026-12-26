@@ -53,6 +53,8 @@ When a check fails, Atlantis reports `has_drift=false`. The exporter treats the 
 
 An unapplied plan in a pull request locks its project, and Atlantis then cannot check that project for drift. The exporter reports this as `atlantis_drift_check_locked`, with no `atlantis_drift_has_drift` or `atlantis_drift_changes`. Atlantis has no error code for this case, so the exporter matches the start of the error message. If a future Atlantis version changes the message, locked projects are reported as `atlantis_drift_check_failed`.
 
+Drift scans also lock projects, with a negative pull request number. If Atlantis stops during a scan, these locks stay and block every later check of those projects. The exporter reports them as `atlantis_drift_check_failed`. To fix it, delete the locks with a negative number in the Atlantis UI while no scan is running, then run the detection again.
+
 When a refresh fails, the exporter sets `atlantis_drift_exporter_up` to `0` and keeps serving the last successful project metrics.
 
 Atlantis stores drift results in memory, so they are lost when it restarts. After the next successful refresh, project metrics disappear until the next detection run. Alert on missing or stale data as well as on drift.

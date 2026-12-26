@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -29,11 +30,14 @@ const (
 	defaultRefreshTimeout  = 30 * time.Second
 	maxResponseBytes       = 10 << 20
 	shutdownTimeout        = 5 * time.Second
-
-	// Atlantis has no error code for project locks, so they are matched by message.
-	// An unrecognized message is reported as a failed check.
-	projectLockedErrorPrefix = "This project is currently locked by an unapplied plan"
 )
+
+// Atlantis has no error code for project locks, so they are matched by message.
+// API requests, including drift scans, take locks with negative pull numbers. A
+// scan blocked by one was most likely preceded by an interrupted scan, and the
+// lock stays until someone deletes it. Only positive pull numbers match, so these
+// locks and unrecognized messages are reported as failed checks.
+var pullRequestLockError = regexp.MustCompile(`^This project is currently locked by an unapplied plan from pull [#!][1-9][0-9]*\.`)
 
 var supportedVCSTypes = []string{"Github", "Gitlab", "Gitea"}
 
@@ -398,7 +402,7 @@ func (e *exporter) collectProject(repository string, project driftProject, ch ch
 		ch <- prometheus.MustNewConstMetric(e.lastChecked, prometheus.GaugeValue, float64(project.LastChecked.UnixNano())/1e9, labels...)
 	}
 
-	locked := strings.HasPrefix(project.Error, projectLockedErrorPrefix)
+	locked := pullRequestLockError.MatchString(project.Error)
 	failed := project.Error != "" && !locked
 	ch <- prometheus.MustNewConstMetric(e.checkFailed, prometheus.GaugeValue, boolToFloat(failed), labels...)
 	ch <- prometheus.MustNewConstMetric(e.checkLocked, prometheus.GaugeValue, boolToFloat(locked), labels...)

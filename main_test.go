@@ -159,7 +159,16 @@ func TestCollectSeparatesLockedProjectsFromFailures(t *testing.T) {
         "ref": "main",
         "has_drift": false,
         "last_checked": "2026-11-23T05:00:03Z",
-        "error": "Error acquiring the state lock: This project is currently locked by an unapplied plan"
+        "error": "Error acquiring the state lock: This project is currently locked by an unapplied plan from pull #309."
+      },
+      {
+        "project_name": "orphaned",
+        "directory": "envs/orphaned",
+        "workspace": "default",
+        "ref": "main",
+        "has_drift": false,
+        "last_checked": "2026-11-23T05:00:04Z",
+        "error": "This project is currently locked by an unapplied plan from pull #-5. To continue, delete the lock from #-5 or apply that plan and merge the pull request.\n\nOnce the lock is released, comment ` + "`atlantis plan`" + ` here to re-plan."
       }
     ]
   }
@@ -176,12 +185,14 @@ func TestCollectSeparatesLockedProjectsFromFailures(t *testing.T) {
 # HELP atlantis_drift_check_failed Whether the last drift check for the project failed (1) or not (0). A check blocked by a pull request lock is not a failure.
 # TYPE atlantis_drift_check_failed gauge
 atlantis_drift_check_failed{base_branch="",directory="envs/dev",project="clean",ref="main",repository="acme/infra",workspace="default"} 0
+atlantis_drift_check_failed{base_branch="",directory="envs/orphaned",project="orphaned",ref="main",repository="acme/infra",workspace="default"} 1
 atlantis_drift_check_failed{base_branch="",directory="envs/prod",project="locked",ref="main",repository="acme/infra",workspace="default"} 0
 atlantis_drift_check_failed{base_branch="",directory="envs/stage",project="broken",ref="main",repository="acme/infra",workspace="default"} 1
 atlantis_drift_check_failed{base_branch="",directory="envs/test",project="mentions-lock",ref="main",repository="acme/infra",workspace="default"} 1
 # HELP atlantis_drift_check_locked Whether the last drift check for the project was blocked by a pull request lock (1) or not (0).
 # TYPE atlantis_drift_check_locked gauge
 atlantis_drift_check_locked{base_branch="",directory="envs/dev",project="clean",ref="main",repository="acme/infra",workspace="default"} 0
+atlantis_drift_check_locked{base_branch="",directory="envs/orphaned",project="orphaned",ref="main",repository="acme/infra",workspace="default"} 0
 atlantis_drift_check_locked{base_branch="",directory="envs/prod",project="locked",ref="main",repository="acme/infra",workspace="default"} 1
 atlantis_drift_check_locked{base_branch="",directory="envs/stage",project="broken",ref="main",repository="acme/infra",workspace="default"} 0
 atlantis_drift_check_locked{base_branch="",directory="envs/test",project="mentions-lock",ref="main",repository="acme/infra",workspace="default"} 0
